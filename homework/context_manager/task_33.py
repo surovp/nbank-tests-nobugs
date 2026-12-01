@@ -42,13 +42,13 @@ class EntryCounter:
 
 class TestEntryCounter:
 
-    # Позитивный тест: проверяем начальное значение счётчика.
+    # Позитивный тест: проверяем начальное значение счётчика без вызова контекста. Тк вызова не было, то результат должен быть = 0.
     def test_initial_count(self):
         counter = EntryCounter()
 
         assert counter.count == 0
 
-    # Позитивный тест: проверяем увеличение счётчика при входе.
+    # Позитивный тест: проверяем увеличение счётчика при входе в контекст. Тк вызвали 1 раз, значение должно быть = 1.
     def test_single_entry(self):
         counter = EntryCounter()
 
@@ -57,7 +57,7 @@ class TestEntryCounter:
 
         assert counter.count == 1
 
-    # Позитивный тест: проверяем повторное использование объекта.
+    # Позитивный тест: проверяем повторное использование объекта при входе в контекст 2 раза. Тк вызвали 2 раза, значение должно быть = 2.
     def test_multiple_entries(self):
         counter = EntryCounter()
 
@@ -69,7 +69,7 @@ class TestEntryCounter:
 
         assert counter.count == 2
 
-    # Проверяем, что счётчик не сбрасывается при повторном использовании.
+    # Проверяем, что счётчик не сбрасывается при повторном использовании. Проверяем промежуточные результаты между вызовами контекстного менеджера.
     def test_count_is_not_reset(self):
         counter = EntryCounter()
 
@@ -97,6 +97,7 @@ class TestEntryCounter:
     def test_exception_inside_context(self):
         counter = EntryCounter()
 
+        # pytest.raises подтверждает, что ValueError распространяется наружу.
         with pytest.raises(ValueError, match="Error"):
             with counter:
                 raise ValueError("Error")
@@ -107,11 +108,14 @@ class TestEntryCounter:
     def test_reuse_after_exception(self):
         counter = EntryCounter()
 
+        # Сначала вызываем исключение внутри контекста. Оно не должно помешать дальнейшему использованию объекта.
         with pytest.raises(ValueError):
             with counter:
                 raise ValueError("Error")
 
+        # Повторно используем тот же экземпляр после ошибки.
         with counter:
             pass
 
+        # Проверяем, что первый вход с исключением и второй вход учтены в счётчике.
         assert counter.count == 2

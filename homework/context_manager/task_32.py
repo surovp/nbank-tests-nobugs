@@ -34,29 +34,29 @@ class ValueContext:
 
 class TestValueContext:
 
-    # Позитивный тест: передаём целое число.
+    # Позитивный тест: передаём целое число из условия.
     def test_value_context_integer(self):
         with ValueContext(100) as value:
             assert value == 100
 
-    # Позитивный тест: передаём строку.
+    # Позитивный тест: передаём строку, проверяем требование: поддерживать значения любых типов.
     def test_value_context_string(self):
         with ValueContext("Hello") as value:
             assert value == "Hello"
 
-    # Позитивный тест: передаём None.
+    # Позитивный тест: передаём None, проверяем требование: поддерживать значения любых типов.
     def test_value_context_none(self):
         with ValueContext(None) as value:
             assert value is None
 
-    # Позитивный тест: передаём список.
+    # Позитивный тест: передаём список, проверяем требование: поддерживать значения любых типов.
     def test_value_context_list(self):
         numbers = [1, 2, 3]
 
         with ValueContext(numbers) as value:
             assert value is numbers
 
-    # Проверяем, что значение сохраняется после выхода из контекста.
+    # Проверяем, что значение сохраняется после выхода из контекста и не изменяется контекстным менеджером.
     def test_value_remains_after_context(self):
         context = ValueContext(100)
 
@@ -65,7 +65,7 @@ class TestValueContext:
 
         assert context.value == 100
 
-    # Негативный тест: проверяем распространение исключения.
+    # Негативный тест: проверяем распространение исключения. Проверяем, что контекстный менеджер не подавляет исключение.
     def test_value_context_exception(self):
         context = ValueContext(100)
 

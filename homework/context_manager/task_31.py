@@ -33,7 +33,7 @@ class SimpleContext:
 
 class TestSimpleContext:
 
-    # Позитивный тест: проверяем вывод при успешном выполнении.
+    # Позитивный тест: проверяем обычное выполнение контекстного менеджера.
     # capsys — встроенная фикстура pytest, которая перехватывает вывод print().
     def test_context_success(self, capsys):
         with SimpleContext():
@@ -41,15 +41,17 @@ class TestSimpleContext:
 
         expected = capsys.readouterr().out
 
+        # Проверяем вывод и последовательность вывода сообщений.
         assert expected == (
             "Entering context\n"
             "Inside\n"
             "Exiting context\n"
         )
 
-    # Негативный тест: проверяем, что исключение не подавляется.
+    # Негативный тест: проверяем поведение контекстного менеджера при исключении.
     def test_context_exception(self, capsys):
-        # pytest.raises() проверяет, что возникает ожидаемое исключение.
+
+        # pytest.raises() проверяет, что возникает ожидаемое исключение и не подавляется методом __exit__.
         with pytest.raises(ValueError, match="Error"):
             with SimpleContext():
                 print("Inside")
@@ -57,6 +59,8 @@ class TestSimpleContext:
 
         expected = capsys.readouterr().out
 
+        # Проверяем, что __exit__ выполнился даже после возникновения ошибки.
+        # Контекстный менеджер должен выполнять завершающие действия независимо от успешного или ошибочного выхода.
         assert expected == (
             "Entering context\n"
             "Inside\n"
